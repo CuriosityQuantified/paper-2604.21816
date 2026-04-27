@@ -1,0 +1,20 @@
+# Tool Attention Implementation
+# Paper: arXiv:2604.21816
+
+# Core dependencies
+sentence-transformers>=2.2.0  # §3.1: Encoder for ISO scoring
+numpy>=1.21.0
+pyyaml>=6.0
+
+# Optional: For LLM integration (firepass kimi-k2.5-turbo)
+openai>=1.0.0  # Compatible with firepass API
+
+# Development dependencies
+pytest>=7.0.0
+pytest-cov>=4.0.0
+black>=23.0.0
+mypy>=1.0.0
+
+# Notebooks
+jupyter>=1.0.0
+matplotlib>=3.5.0  # For visualizations

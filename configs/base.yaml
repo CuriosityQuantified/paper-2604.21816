@@ -1,0 +1,70 @@
+# Tool Attention Configuration
+# Paper: "Tool Attention Is All You Need" (arXiv:2604.21816)
+
+# §3.1 — Intent-Schema Overlap (ISO) Scoring
+encoder:
+  # §3.1: "Encoder: sentence-transformers/all-MiniLM-L6-v2 (384-d, 22M params)"
+  model_name: "sentence-transformers/all-MiniLM-L6-v2"
+  embedding_dim: 384  # §3.1
+  
+  # [UNSPECIFIED] Paper mentions caching but not size
+  # [ASSUMPTION] Cache size for embedding lookups
+  cache_size: 1000
+
+# §3.2 — State-Aware Gating Function
+gating:
+  # §3.1: "θ ∈ [0.22, 0.32] (calibrated per deployment)"
+  # [PARTIALLY_SPECIFIED] Using midpoint of recommended range
+  iso_threshold: 0.27
+  
+  # [UNSPECIFIED] Paper doesn't specify custom precondition handlers
+  # Default handlers: is_authenticated, has_scope, has_prior_tool_output, milestone_reached
+
+# §3.3 — Two-Phase Lazy Schema Loader
+schema_loader:
+  # §3.3: "Cost: ~40 tokens per summary (~4.8k for 120 tools)"
+  # [UNSPECIFIED] Actual token limit not strictly enforced in code
+  summary_max_tokens: 60
+  
+  # [UNSPECIFIED] Paper mentions LRU cache but not size
+  # [ASSUMPTION] Registry cache size
+  registry_cache_size: 100
+
+# Algorithm 1 Parameters
+tool_attention:
+  # §3.1: "Top-k: 8–12 tools selected by score"
+  # [PARTIALLY_SPECIFIED] Using midpoint
+  top_k: 10
+  
+  # Algorithm 1, Line 9-10: Hallucination gate
+  # §4.2: "Triggers on 2.3% of turns with 78% recovery rate on retry"
+  enable_hallucination_gate: true
+  
+  # §4.1: "128k context"
+  context_window: 128000
+
+# LLM Configuration (for applications using LLM components)
+# §5: All LLM components use firepass kimi-k2.5-turbo
+llm:
+  provider: firepass
+  model: accounts/fireworks/routers/kimi-k2.5-turbo
+  base_url: https://firepass.ai/v1
+  api_key_env: FIREPASS_API_KEY
+  
+  # Generation parameters [UNSPECIFIED] Paper doesn't specify
+  temperature: 0.7
+  max_tokens: 4096
+
+# Benchmark Parameters (§4)
+benchmark:
+  # Simulated deployment from paper
+  num_tools: 120
+  num_servers: 6
+  
+  # Measured results (from paper)
+  baseline_tokens_per_turn: 47312
+  tool_attention_tokens_per_turn: 2400
+  
+  # Context utilization
+  baseline_utilization: 0.24  # 24%
+  tool_attention_utilization: 0.91  # 91%
